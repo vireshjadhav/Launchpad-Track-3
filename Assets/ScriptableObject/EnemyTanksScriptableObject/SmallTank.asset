@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d372305d65700d42aacca8b141ac5c5, type: 3}
-  m_Name: RedEnemyTank
+  m_Name: SmallTank
   m_EditorClassIdentifier: 
-  tankName: Red Enemy Tank
-  tankTypes: 1
-  shellType: 1
-  movementSpeed: 5
-  rotationSpeed: 45
-  maxHealth: 100
-  launchVelocity: 16
-  tankPoints: 5
-  color: {fileID: 2100000, guid: 463052f3f7389124f9e7b34b0b931d0d, type: 2}
-  scale: {x: 1, y: 1, z: 1}
+  tankName: Small Tank
+  tankTypes: 0
+  shellType: 0
+  movementSpeed: 8
+  rotationSpeed: 120
+  maxHealth: 50
+  launchVelocity: 15
+  tankPoints: 10
+  color: {fileID: 2100000, guid: c39933e60e73205419d1f79a2af1fdac, type: 2}
+  scale: {x: 0.75, y: 0.75, z: 0.75}

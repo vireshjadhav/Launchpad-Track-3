@@ -9,10 +9,10 @@ public class TankController
     private Rigidbody rb;
     private TankHealthUI healthUI;
 
-    public TankController(TankModel _tankModel, TankView _tankView)
+    public TankController(TankModel _tankModel, TankView _tankView, Vector3 position)
     {
         tankModel = _tankModel;
-        tankView = GameObject.Instantiate<TankView>(_tankView, _tankView.transform.position, Quaternion.identity);
+        tankView = GameObject.Instantiate<TankView>(_tankView, position, Quaternion.identity);
         healthUI = tankView.HealthUI;
 
         rb = tankView.GetRigidbody();

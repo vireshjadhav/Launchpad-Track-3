@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +8,8 @@ public class TankSelectionUI : MonoBehaviour
     [SerializeField] private Button blueTankButton;
     [SerializeField] private Button yellowTankButton;
     [SerializeField] private TankSpawner tankSpawner;
-    [SerializeField] private EnemySpawner enemySpawner;
+    [SerializeField] private WaveManager waveManager;
+    [SerializeField] private Transform tankSpawn;
 
     // Start is called before the first frame update
     void Start()
@@ -30,27 +29,27 @@ public class TankSelectionUI : MonoBehaviour
 
     private void GreenTankSelection()
     {
-        tankSpawner.CreateTank(TankType.GreenTank);
+        tankSpawner.CreateTank(TankType.GreenTank, tankSpawn.position);
         this.gameObject.SetActive(false);
-        enemySpawner.SetPlayerSpwaned();
+        waveManager.LoadWaveDataForMapAsync(0);
     }
     private void RedTankSelection()
     {
-        tankSpawner.CreateTank(TankType.RedTank);
+        tankSpawner.CreateTank(TankType.RedTank, tankSpawn.position);
         this.gameObject.SetActive(false);
-        enemySpawner.SetPlayerSpwaned();
+        waveManager.LoadWaveDataForMapAsync(0);
     }
     private void BlueTankSelection()
     {
-        tankSpawner.CreateTank(TankType.BlueTank);
+        tankSpawner.CreateTank(TankType.BlueTank, tankSpawn.position);
         this.gameObject.SetActive(false);
-        enemySpawner.SetPlayerSpwaned();
+        waveManager.LoadWaveDataForMapAsync(0);
     }
     private void YellowTankSelection()
     {
-        tankSpawner.CreateTank(TankType.YellowTank);
+        tankSpawner.CreateTank(TankType.YellowTank, tankSpawn.position);
         this.gameObject.SetActive(false);
-        enemySpawner.SetPlayerSpwaned();
+        waveManager.LoadWaveDataForMapAsync(0);
     }
 
     private void OnDestroy()
