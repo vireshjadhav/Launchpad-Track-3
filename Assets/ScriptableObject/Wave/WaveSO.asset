@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00d9ee4a2228e1f4a85a33b385a9de1d, type: 3}
+  m_Name: WaveSO
+  m_EditorClassIdentifier: 
+  SpawnRate: 0.5
+  waveTimer: 120
+  waveInterval: 10
+  MapWaveDatas:
+  - MapID: 0
+    WaveDatas:
+    - WaveID: 1
+      TankTypes:
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+    - WaveID: 2
+      TankTypes:
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+    - WaveID: 3
+      TankTypes:
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+    - WaveID: 4
+      TankTypes:
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+    - WaveID: 5
+      TankTypes:
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 1f8db81cc74b7cc43898272de9747825, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 8042da81754c65e4f9254049c23fa0f5, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: 9f29d8686d543394e9105d624d541147, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}
+      - {fileID: 11400000, guid: c2401e2374fb31c418012de6716607fe, type: 2}

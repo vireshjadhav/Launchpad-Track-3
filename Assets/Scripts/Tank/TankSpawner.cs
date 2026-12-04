@@ -7,7 +7,7 @@ public class TankSpawner : MonoBehaviour
 
     public TankScriptableObjectList tankList;
  
-    public void CreateTank(TankType tankType)
+    public void CreateTank(TankType tankType, Vector3 position)
     {
         TankScriptableObject tank = tankList.tanks.Find(t => t.tankTypes == tankType);
 
@@ -19,6 +19,6 @@ public class TankSpawner : MonoBehaviour
 
         TankModel tankModel = new TankModel(tank);
 
-        TankController tankController = new TankController(tankModel, tankView);
+        TankController tankController = new TankController(tankModel, tankView, position);
     }
 }

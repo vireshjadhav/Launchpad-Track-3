@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -19,12 +20,17 @@ public class EnemyAI : MonoBehaviour
     private EnemyState currentState;
     private float rotationSpeed;
     private bool scoreAwarded = false;
+    private bool isSelfKill = false;
 
     [SerializeField] private LayerMask playerMask;
     [SerializeField] private float attackRange;
     [SerializeField] private float attackInterval = 3.0f;
 
     private float nextAttackTime = 0.0f;
+
+    private bool isDead = false;
+
+    public bool IsDead => isDead;
 
     // Start is called before the first frame update
     void Start()
@@ -66,22 +72,24 @@ public class EnemyAI : MonoBehaviour
 
         rotationSpeed = tankModel.RotationSpeed;
         agent.speed = tankModel.MovementSpeed;
+        //Debug.Log("Current Movement Speed: " + agent.speed);
 
         currentState = EnemyState.Chasing;
         agent.updateRotation = false;
+        isSelfKill = false;
     }
 
     void Update()
     {
-        if (target == null)
-        {
-            Debug.LogError("Target Transform not found.");
-            return;
-        }
-
         if (playerTankInput != null && playerTankInput.IsDead()) 
         {
             agent.isStopped = true;
+            return;
+        }
+
+        if (target == null)
+        {
+            Debug.LogError("Target Transform not found.");
             return;
         }
 
@@ -131,6 +139,7 @@ public class EnemyAI : MonoBehaviour
         if (!tankModel.IsDead) return false;
 
         currentState = EnemyState.Dead;
+        isDead = true;
         agent.isStopped = true;
 
         return true;
@@ -165,13 +174,22 @@ public class EnemyAI : MonoBehaviour
 
     private void AddPointsToPlayer()
     {
+        if(isSelfKill) return;
         if (scoreAwarded) return;
         if (playerTankInput == null) return;
 
         playerTankInput.UpdateScore(tankModel.TankPoints);
         scoreAwarded = true;
 
-        Debug.Log("Updated Score by: " + tankModel.TankPoints);
+        //Debug.Log("Updated Score by: " + tankModel.TankPoints);
+    }
+
+    public float DeductPointsToPlayer()
+    {
+        if (scoreAwarded) return 0.0f;
+
+        scoreAwarded = true;
+        return -tankModel.TankPoints;
     }
 
     private void Fire()
@@ -183,5 +201,17 @@ public class EnemyAI : MonoBehaviour
     {
         agent.isStopped = false;
         agent.destination = target.position;
+    }
+
+    public void SelfKill()
+    {
+        if (tankController == null) return;
+        if (isDead) return;
+
+        isDead = true;
+        isSelfKill = true;
+
+        currentState = EnemyState.Dead;
+        tankController.TakeDamage(tankController.GetTankModel().MaxHealth);
     }
 }
