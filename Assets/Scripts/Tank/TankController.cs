@@ -67,6 +67,8 @@ public class TankController
 
     public TankModel GetTankModel() => tankModel;
 
+    public TankView GetTankView() => tankView;
+
     public bool IsDead()
     {
         return tankModel.IsDead;

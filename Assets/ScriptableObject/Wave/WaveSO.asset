@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00d9ee4a2228e1f4a85a33b385a9de1d, type: 3}
   m_Name: WaveSO
   m_EditorClassIdentifier: 
-  SpawnRate: 1
+  SpawnRate: 0.5
   waveTimer: 120
-  waveInterval: 30
+  waveInterval: 10
   MapWaveDatas:
   - MapID: 0
     WaveDatas:

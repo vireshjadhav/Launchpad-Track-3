@@ -26,6 +26,10 @@ public class EnemyAI : MonoBehaviour
 
     private float nextAttackTime = 0.0f;
 
+    private bool isDead = false;
+
+    public bool IsDead => isDead;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -74,15 +78,15 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
-        if (target == null)
-        {
-            Debug.LogError("Target Transform not found.");
-            return;
-        }
-
         if (playerTankInput != null && playerTankInput.IsDead()) 
         {
             agent.isStopped = true;
+            return;
+        }
+
+        if (target == null)
+        {
+            Debug.LogError("Target Transform not found.");
             return;
         }
 
@@ -132,6 +136,7 @@ public class EnemyAI : MonoBehaviour
         if (!tankModel.IsDead) return false;
 
         currentState = EnemyState.Dead;
+        isDead = true;
         agent.isStopped = true;
 
         return true;
