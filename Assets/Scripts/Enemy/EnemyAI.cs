@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -19,6 +20,7 @@ public class EnemyAI : MonoBehaviour
     private EnemyState currentState;
     private float rotationSpeed;
     private bool scoreAwarded = false;
+    private bool isSelfKill = false;
 
     [SerializeField] private LayerMask playerMask;
     [SerializeField] private float attackRange;
@@ -74,6 +76,7 @@ public class EnemyAI : MonoBehaviour
 
         currentState = EnemyState.Chasing;
         agent.updateRotation = false;
+        isSelfKill = false;
     }
 
     void Update()
@@ -171,6 +174,7 @@ public class EnemyAI : MonoBehaviour
 
     private void AddPointsToPlayer()
     {
+        if(isSelfKill) return;
         if (scoreAwarded) return;
         if (playerTankInput == null) return;
 
@@ -178,6 +182,14 @@ public class EnemyAI : MonoBehaviour
         scoreAwarded = true;
 
         //Debug.Log("Updated Score by: " + tankModel.TankPoints);
+    }
+
+    public float DeductPointsToPlayer()
+    {
+        if (scoreAwarded) return 0.0f;
+
+        scoreAwarded = true;
+        return -tankModel.TankPoints;
     }
 
     private void Fire()
@@ -189,5 +201,17 @@ public class EnemyAI : MonoBehaviour
     {
         agent.isStopped = false;
         agent.destination = target.position;
+    }
+
+    public void SelfKill()
+    {
+        if (tankController == null) return;
+        if (isDead) return;
+
+        isDead = true;
+        isSelfKill = true;
+
+        currentState = EnemyState.Dead;
+        tankController.TakeDamage(tankController.GetTankModel().MaxHealth);
     }
 }

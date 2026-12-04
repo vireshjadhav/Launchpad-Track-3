@@ -23,8 +23,9 @@ public class WaveManager : MonoBehaviour
 
     private bool waveProcessed = false;
     private bool playerDefeated = false;
+    private bool hasSpawnedEnemies = false; 
     private bool allEnemiesDefeated = false;
-    private bool hasSpawnedEnemies = false;
+    private bool waveTimerExpiredNaturally = false;
     
     private CancellationTokenSource runCts;
     private CancellationTokenSource currentWaveCts;
@@ -156,6 +157,8 @@ public class WaveManager : MonoBehaviour
         {
             token.ThrowIfCancellationRequested();
 
+            waveTimerExpiredNaturally = false;
+
             using CancellationTokenSource waveCts = CancellationTokenSource.CreateLinkedTokenSource(token);
             currentWaveCts = waveCts;
 
@@ -184,6 +187,7 @@ public class WaveManager : MonoBehaviour
                 try
                 {
                     await Task.Delay(Mathf.RoundToInt(remainingTime * 1000), waveCts.Token);
+                    waveTimerExpiredNaturally = true;
                 }
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
@@ -194,6 +198,11 @@ public class WaveManager : MonoBehaviour
             finally
             {
                 currentWaveCts = null;
+
+                if(waveTimerExpiredNaturally && !token.IsCancellationRequested)
+                {
+                    CleanUpRemainingEnemies();
+                }
             }
 
             if (index < waveDatas.Count - 1)
@@ -305,6 +314,24 @@ public class WaveManager : MonoBehaviour
             }
         }
         return true;
+    }
+
+    private void CleanUpRemainingEnemies()
+    {
+        if(enemies == null) return;
+
+        foreach (var enemy in enemies)
+        {
+            if (enemy == null || enemy.IsDead) continue;
+
+            if (playerTankInput != null)
+            {
+                playerTankInput.UpdateScore(enemy.DeductPointsToPlayer());
+            }
+            enemy.SelfKill();
+        }
+
+        enemies.Clear();
     }
 
     private void OnDestroy()
