@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SpawnPointScriptableObject", menuName = "ScriptableObject/NewSpawnPointScriptableObject")]
-public class SpawnPointsScriptableObject     : ScriptableObject
+[CreateAssetMenu(fileName = "SpawnPointTwoScriptableObject", menuName = "ScriptableObject/NewSpawnPointTwoScriptableObject")]
+public class SpawnPointsScriptableObject : ScriptableObject
 {
-    public List<GameObject> spawnPoints;
+    public List<Vector3> points = new List<Vector3>();
 }

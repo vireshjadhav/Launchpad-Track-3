@@ -11,14 +11,15 @@ public class TankModel
     private float maxHealth;
     private float currentHealth;
     private float launchVelocity;
-    private float tankPoints;
     private float movementSpeed;
     private float rotationSpeed;
-    
+
+
+    private int tankPoints;
 
     private float maxChargeTime = 0.75f;
 
-    private bool isDead;
+    private bool isDead = false;
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
@@ -26,7 +27,7 @@ public class TankModel
     public float LaunchVelocity => launchVelocity;
     public float MovementSpeed => movementSpeed;
     public float RotationSpeed => rotationSpeed;
-    public float TankPoints => tankPoints;
+    public int TankPoints => tankPoints;
     public bool IsDead => isDead;
 
     public TankModel(TankScriptableObject _tank)

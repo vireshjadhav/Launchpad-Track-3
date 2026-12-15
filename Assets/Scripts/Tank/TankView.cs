@@ -1,23 +1,34 @@
+using System;
 using UnityEngine;
 
 public class TankView : MonoBehaviour
 {
     private TankController tankController;
 
+    [Header("Tank Reference")]
     [SerializeField] private Rigidbody rb;
     [SerializeField] private MeshRenderer[] childs;
-    [SerializeField] private GameObject explosionPrefab;
     [SerializeField] private TankHealthUI healthUI;
 
+    [Header("Shooting")]
     [SerializeField] private Transform fireTransform;
-    [SerializeField] private AudioSource shootingAudio;
+    [SerializeField] private ShellController shellPrefab;
+
+    [Header("Destruction")]
+    [SerializeField] private GameObject explosionPrefab;
+    [SerializeField] private float destroyDelete;
+
+    [Header("Engine Audio")]
     [SerializeField] private AudioSource engineAudio;
     [SerializeField] private AudioClip drivingClip;
     [SerializeField] private AudioClip idleClip;
+    [SerializeField, Range(0.0f, 1.0f)] private float engineVolume = 1.0f;
+
+    [Header("Shooting Audio")]
+    [SerializeField] private AudioSource shootingAudio;
     [SerializeField] private AudioClip chargingClip;
     [SerializeField] private AudioClip fireClip;
-    [SerializeField] private ShellController shellPrefab;
-    [SerializeField] private float destroyDelete;
+    [SerializeField, Range(0.0f, 1.0f)] private float fireVolume = 1.0f;
 
     private ParticleSystem explosionParticles;
     private AudioSource explosionAudio;
@@ -51,11 +62,13 @@ public class TankView : MonoBehaviour
         if (rb.velocity != Vector3.zero && engineAudio.clip != drivingClip)
         {
             engineAudio.clip = drivingClip;
+            engineAudio.volume = engineVolume;
             engineAudio.Play();
         }
         else if (rb.velocity == Vector3.zero && engineAudio.clip != idleClip)
         {
             engineAudio.clip = idleClip;
+            engineAudio.volume = engineVolume;
             engineAudio.Play();
         }
     }
@@ -65,6 +78,7 @@ public class TankView : MonoBehaviour
     {
         if (!chargingClip) return;
         shootingAudio.clip = chargingClip;
+        shootingAudio.volume = fireVolume;
         shootingAudio.Play();
     }
 
@@ -72,6 +86,7 @@ public class TankView : MonoBehaviour
     {
         if (!fireClip) return;
         shootingAudio.clip = fireClip;
+        shootingAudio.volume = fireVolume;
         shootingAudio.Play();
     }
 

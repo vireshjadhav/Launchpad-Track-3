@@ -927,7 +927,8 @@ AudioSource:
   m_GameObject: {fileID: 7796484086670563782}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 5946604008520744719, guid: fc2c3999eba6ed94aaa51925d79e2a8b,
+    type: 2}
   m_audioClip: {fileID: 8300000, guid: 4932ab25b84dd7649b80af68a9660ddc, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
@@ -1023,7 +1024,8 @@ AudioSource:
   m_GameObject: {fileID: 7796484086670563782}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 5946604008520744719, guid: fc2c3999eba6ed94aaa51925d79e2a8b,
+    type: 2}
   m_audioClip: {fileID: 8300000, guid: 672a9941361ad494a99fba36759eca80, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
@@ -1128,19 +1130,21 @@ MonoBehaviour:
   - {fileID: 7796484086668625584}
   - {fileID: 7796484086668625598}
   - {fileID: 7796484086668625588}
-  explosionPrefab: {fileID: 123245465051007273, guid: 5a81b600d151cf344b1d78b93ad3a7c7,
-    type: 3}
   healthUI: {fileID: 7216595524570786187}
   fireTransform: {fileID: 2011075264}
-  shootingAudio: {fileID: 2045302359033538892}
+  shellPrefab: {fileID: 4787996438960372904, guid: 8c278e73769008e40beb025ffe87abc2,
+    type: 3}
+  explosionPrefab: {fileID: 123245465051007273, guid: 5a81b600d151cf344b1d78b93ad3a7c7,
+    type: 3}
+  destroyDelete: 5
   engineAudio: {fileID: 1631346930846710338}
   drivingClip: {fileID: 8300000, guid: d7ca9fb5aa30155449192b23d7fb3336, type: 3}
   idleClip: {fileID: 8300000, guid: 4932ab25b84dd7649b80af68a9660ddc, type: 3}
+  engineVolume: 0.5
+  shootingAudio: {fileID: 2045302359033538892}
   chargingClip: {fileID: 8300000, guid: c17f124fcdc0f5446a72f793898bd74b, type: 3}
   fireClip: {fileID: 8300000, guid: 672a9941361ad494a99fba36759eca80, type: 3}
-  shellPrefab: {fileID: 4787996438960372904, guid: 8c278e73769008e40beb025ffe87abc2,
-    type: 3}
-  destroyDelete: 5
+  fireVolume: 1
 --- !u!114 &5222600881691535228
 MonoBehaviour:
   m_ObjectHideFlags: 0

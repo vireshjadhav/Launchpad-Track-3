@@ -81,15 +81,20 @@ public class EnemyAI : MonoBehaviour
 
     void Update()
     {
-        if (playerTankInput != null && playerTankInput.IsDead()) 
+        if (target == null)
         {
-            agent.isStopped = true;
+            target = GameObject.FindGameObjectWithTag("Player")?.transform;
+
+            if (target != null)
+            {
+                playerTankInput = target.GetComponent<PlayerTankInput>();
+            }
             return;
         }
 
-        if (target == null)
+        if (playerTankInput != null && playerTankInput.IsDead()) 
         {
-            Debug.LogError("Target Transform not found.");
+            agent.isStopped = true;
             return;
         }
 
@@ -184,9 +189,9 @@ public class EnemyAI : MonoBehaviour
         //Debug.Log("Updated Score by: " + tankModel.TankPoints);
     }
 
-    public float DeductPointsToPlayer()
+    public int DeductPointsToPlayer()
     {
-        if (scoreAwarded) return 0.0f;
+        if (scoreAwarded) return 0;
 
         scoreAwarded = true;
         return -tankModel.TankPoints;
@@ -212,6 +217,6 @@ public class EnemyAI : MonoBehaviour
         isSelfKill = true;
 
         currentState = EnemyState.Dead;
-        tankController.TakeDamage(tankController.GetTankModel().MaxHealth);
+        tankController.TakeDamage(tankModel.MaxHealth);
     }
 }

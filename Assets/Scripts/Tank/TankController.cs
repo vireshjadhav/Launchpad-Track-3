@@ -73,10 +73,4 @@ public class TankController
     {
         return tankModel.IsDead;
     }
-
-    public void UpdateScore(float tankPoints)
-    {
-        //UpdateUI
-        //UpdateScore
-    }
 }
