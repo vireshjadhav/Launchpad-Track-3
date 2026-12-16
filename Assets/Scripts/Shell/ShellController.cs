@@ -2,12 +2,16 @@ using UnityEngine;
 
 public class ShellController : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem explosionParticles;
-    [SerializeField] private Transform trail;
-    [SerializeField] private MeshRenderer shellMesh;
+    [Header("Components")]
     [SerializeField] private Rigidbody shellBody;
     [SerializeField] private Collider shellCollider;
+    [SerializeField] private MeshRenderer shellMesh;
 
+    [Header("Effects")]
+    [SerializeField] private ParticleSystem explosionParticles;
+    [SerializeField] private Transform trail;
+
+    [Header("Audio")]
     [SerializeField] private AudioSource explosionAudio;
     [SerializeField] private AudioClip explosionClip;
     [SerializeField] private AudioClip fireClip;
