@@ -22,3 +22,4 @@ MonoBehaviour:
   tankPoints: 5
   color: {fileID: 2100000, guid: ff21ff0ea9b18924bb1fdfbb0e58f5cb, type: 2}
   scale: {x: 0.8, y: 0.8, z: 0.8}
+  explosionDestroyDelay: 5

@@ -90,13 +90,16 @@ public class TankView : MonoBehaviour
         shootingAudio.Play();
     }
 
-    public void PlayeExplosion()
+    public void PlayExplosion()
     {
         explosionParticles.transform.position = transform.position;
-        explosionParticles.gameObject.SetActive (true);
+        explosionParticles.gameObject.SetActive(true);
 
         explosionParticles.Play();
         explosionAudio.Play();
+
+        GameObject explosion = explosionParticles.gameObject;
+        Destroy(explosion, tankController.GetTankModel().ExplosionDestroyDelay);
     }
 
     public void Fire(float velocity, ShellType shellType)

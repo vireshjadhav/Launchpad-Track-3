@@ -13,7 +13,7 @@ public class TankModel
     private float launchVelocity;
     private float movementSpeed;
     private float rotationSpeed;
-
+    private float explosionDestroyDelay;
 
     private int tankPoints;
 
@@ -29,6 +29,7 @@ public class TankModel
     public float RotationSpeed => rotationSpeed;
     public int TankPoints => tankPoints;
     public bool IsDead => isDead;
+    public float ExplosionDestroyDelay => explosionDestroyDelay;
 
     public TankModel(TankScriptableObject _tank)
     {
@@ -44,6 +45,7 @@ public class TankModel
         scale = _tank.scale;
         tankPoints = _tank.tankPoints;
         isDead = false;
+        explosionDestroyDelay = _tank.explosionDestroyDelay;
     }
 
     public void TakeDamage(float damage)
