@@ -17,6 +17,7 @@ public class ShellController : MonoBehaviour
     [SerializeField] private AudioClip fireClip;
 
     public ShellScriptableObjectList shellList;
+    private TankTeam owner;
 
     private bool exploded = false;
 
@@ -46,8 +47,10 @@ public class ShellController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision) => Explode();
 
-    public void SetShellProperties(Transform exitPoint, float launchVelocity, ShellType shellType)
+    public void SetShellProperties(Transform exitPoint, float launchVelocity, ShellType shellType, TankTeam team)
     {
+        owner = team;
+
         if(!GetShellProperties(shellType))
         {
             Destroy(gameObject);
@@ -97,6 +100,9 @@ public class ShellController : MonoBehaviour
             TankView targetTank = col.GetComponent<TankView>();
 
             if (targetTank == null) continue;
+
+            if (targetTank.GetTankController().GetTankModel().TankTeam == owner)
+                continue;
 
             targetTank.GetRigidbody().AddExplosionForce(explosionForce, transform.position, explosionRadius);
             

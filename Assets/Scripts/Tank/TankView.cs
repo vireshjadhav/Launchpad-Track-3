@@ -45,9 +45,27 @@ public class TankView : MonoBehaviour
         explosionParticles.gameObject.SetActive(false);
     }
 
+    private void SetTankTeam()
+    {
+        if (GetComponent<PlayerTankInput>())
+        {
+            tankController.GetTankModel().SetTankTeam(TankTeam.Player);
+        }
+        else if (GetComponent<EnemyAI>())
+        {
+            tankController.GetTankModel().SetTankTeam(TankTeam.Enemy);
+        }
+        else
+        {
+            Debug.LogError($"Tank team could not be identified on {gameObject.name}");
+        }
+    }
+
     public void SetTankController(TankController _tankController)
     {
         tankController = _tankController;
+
+        SetTankTeam();
     }
 
     public void ChangeColor(Material color)
@@ -106,7 +124,7 @@ public class TankView : MonoBehaviour
     public void Fire(float velocity, ShellType shellType)
     {
         ShellController shellInstance = Instantiate(shellPrefab);
-        shellInstance.SetShellProperties(fireTransform, velocity, shellType);
+        shellInstance.SetShellProperties(fireTransform, velocity, shellType, tankController.GetTankModel().TankTeam);
     }
 
     public void DisableTank()
