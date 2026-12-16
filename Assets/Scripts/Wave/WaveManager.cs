@@ -21,12 +21,18 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private SpawnPointsScriptableObject spawnPointsSO;
     [SerializeField] private Vector3 defaultSpawnPosition;
 
+    private float intervalTimeRemain = 10.0f;
+    private float waitingTimeRemain = 0.0f;
+
+    private bool hasAllShellsExploded = false;
     private bool waveProcessed = false;
     private bool playerDefeated = false;
     private bool hasSpawnedEnemies = false; 
     private bool allEnemiesDefeated = false;
     private bool waveTimerExpiredNaturally = false;
-    
+    private bool isWaitingTimerRunning = false;
+    private bool isIntervalTimerRunning = false;
+
     private CancellationTokenSource runCts;
     private CancellationTokenSource currentWaveCts;
 
@@ -45,55 +51,55 @@ public class WaveManager : MonoBehaviour
         playerDefeated = false;
         allEnemiesDefeated = false;
         hasSpawnedEnemies = false;
+        hasAllShellsExploded = false;
 
-        currentState = WaveState.Idle ;
+        currentState = WaveState.Idle;
         enemies = new List<EnemyAI>();
+
+        if (waveSO != null)
+        {
+            intervalTimeRemain = waveSO.waveInterval;
+            waitingTimeRemain = waveSO.waveTimer;
+        }
+        else
+        {
+            Debug.LogError("Wave Scriptable Object is missing."); 
+        }
     }
 
     private void Update()
     {
-        if (!playerTankInput)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-
-            if (player != null)
-                playerTankInput = player.GetComponent<PlayerTankInput>();
-        }
-        else if (playerTankInput != null && playerTankInput.IsDead() && !playerDefeated)
-        {
-            playerDefeated = true;
-            runCts?.Cancel();
-        }
+        HandlePlayerReference();
+        HandlePlayerDefeat();
 
         switch (currentState)
         {
             case WaveState.Idle:
                 break;
+
             case WaveState.Spawning:
-                 //OnDisplayUI.UpdateWaveText(currentState); Update Text
-                 //OnDisplayUI.UpdateCounterTime()  Update timer
-                break;
             case WaveState.Waiting:
+                StartWaitingTimer();
                 if (hasSpawnedEnemies && !allEnemiesDefeated && CheckAllEnemyDead())
                 {
                     allEnemiesDefeated = true;
                     enemies.Clear();
                     currentWaveCts?.Cancel();
-                    //OnDisplayUI.UpdateWaveText(currentState, waveSO.waveTimer); Update Text
                 }
                 break;
+
             case WaveState.Interval:
-                //OnDisplayUI.UpdateWaveText(currentState); Update Text
-                //OnDisplayUI.UpdateIntervalCounter() Update timerInterval
+                StartIntervalTimer();
                 break;
+
             case WaveState.Completed:
-                //OnDisplayUI.DisplayGameWon(); 
                 break;
         }
     }
 
     public async Task LoadWaveDataForMapAsync(int mapId)
     {
+        Debug.Log($"[Restart] old ref id = {(playerTankInput != null ? playerTankInput.GetInstanceID().ToString() : "null")}");
         if (waveProcessed) return;
 
         if (waveSO == null)
@@ -134,12 +140,20 @@ public class WaveManager : MonoBehaviour
         }
         catch (OperationCanceledException) 
         {
-            if(playerDefeated)
+            if (playerDefeated)
             {
-                //OnDisplayUI.DisplayGameLose();
-                currentState = WaveState.Idle;
+                SetWaveState(WaveState.Idle);
+                if (playerTankInput == null)
+                {
+                    Debug.LogError($"Player dose not found!");
+                    return;
+                }
+                else
+                {
+                    MainMenuUI.Instance.UpdateLoseScore(playerTankInput.Score);
+                    MainMenuUI.Instance.SetActiveGameLosePanel();
+                }
             }
-            Debug.Log("Wave operation cancelled.");
         }
         finally
         {
@@ -165,8 +179,10 @@ public class WaveManager : MonoBehaviour
             try
             {
                 float waveStart = Time.realtimeSinceStartup;
-
-                currentState = WaveState.Spawning;
+                MainMenuUI.Instance.UpdateWaveNumber(waveDatas[index].WaveID, waveDatas[waveDatas.Count - 1].WaveID);
+                SetWaveState(WaveState.Spawning);
+                waitingTimeRemain = waveSO.waveTimer;
+                isWaitingTimerRunning = true;
 
                 hasSpawnedEnemies = await SpawnWave(waveDatas[index], waveCts.Token);
 
@@ -175,11 +191,11 @@ public class WaveManager : MonoBehaviour
                     Debug.LogError($"Failed to spawn wave {index + 1}");
 
                     allEnemiesDefeated = false;
-                    currentState = WaveState.Idle;
+                    SetWaveState(WaveState.Idle);
                     return;
                 }
 
-                currentState = WaveState.Waiting;
+                SetWaveState(WaveState.Waiting);
 
                 float elapse = Time.realtimeSinceStartup - waveStart;
                 float remainingTime = Mathf.Max(0.0f, waveSO.waveTimer - elapse);
@@ -192,7 +208,8 @@ public class WaveManager : MonoBehaviour
                 catch (OperationCanceledException) when (!token.IsCancellationRequested)
                 {
                     Debug.Log("All enemies defeated. Moving to the next wave.");
-                    currentState = WaveState.Interval;
+                    isWaitingTimerRunning = false;
+                    SetWaveState(WaveState.Interval);
                 }
             }
             finally
@@ -207,14 +224,16 @@ public class WaveManager : MonoBehaviour
 
             if (index < waveDatas.Count - 1)
             {
-                currentState = WaveState.Interval;
+                intervalTimeRemain = waveSO.waveInterval;
+                isIntervalTimerRunning = true;
+                SetWaveState(WaveState.Interval);
                 await Task.Delay(Mathf.RoundToInt(waveSO.waveInterval * 1000), token);
             }
         }
-        currentState = WaveState.Completed;
+        SetWaveState(WaveState.Completed);
     }
-    
-   
+
+
     private async Task<bool> SpawnWave(WaveData wave, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -230,23 +249,23 @@ public class WaveManager : MonoBehaviour
             return false;
         }
 
-        if(spawnPointsSO == null || spawnPointsSO.spawnPoints == null || spawnPointsSO.spawnPoints.Count == 0)
+        if (spawnPointsSO == null || spawnPointsSO.points == null || spawnPointsSO.points.Count == 0)
         {
             Debug.LogError("No Spawn Points Configured.");
             return false;
         }
 
-        if(wave.TankTypes == null || wave.TankTypes.Count == 0)
+        if (wave.TankTypes == null || wave.TankTypes.Count == 0)
         {
             Debug.LogError("No tanks configured for this wave.");
             return false;
         }
 
-        int count = spawnPointsSO.spawnPoints.Count;
+        int count = spawnPointsSO.points.Count;
         int prevIndex = -1;
         int index = 0;
 
-        for(int i = 0; i< wave.TankTypes.Count; i++) 
+        for (int i = 0; i < wave.TankTypes.Count; i++)
         {
             token.ThrowIfCancellationRequested();
 
@@ -264,19 +283,19 @@ public class WaveManager : MonoBehaviour
             {
                 index = (index + UnityEngine.Random.Range(1, count)) % count;
             }
-            
+
             prevIndex = index;
 
             Vector3 spawnPosition;
 
-            if (spawnPointsSO.spawnPoints[index] == null)
+            if (spawnPointsSO.points[index] == null)
             {
                 Debug.LogWarning($"Spawn point at index {index} is missing. Spawn Position Set to Default!");
                 spawnPosition = defaultSpawnPosition;
             }
             else
             {
-                spawnPosition = spawnPointsSO.spawnPoints[index].transform.position;
+                spawnPosition = spawnPointsSO.points[index];
             }
 
             TankController tankController = new TankController(new TankModel(tank), tankView, spawnPosition);
@@ -288,7 +307,7 @@ public class WaveManager : MonoBehaviour
                 enemies.Add(enemy);
             }
             else
-            { 
+            {
                 Debug.LogWarning("Spawned tank does not have EnemyAI.");
             }
 
@@ -299,6 +318,78 @@ public class WaveManager : MonoBehaviour
         }
 
         return enemies.Count > 0;
+    }
+
+
+    private void HandlePlayerReference()
+    {
+        if (playerTankInput != null)
+            return;
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+        if (player != null)
+        playerTankInput = player.GetComponent<PlayerTankInput>();
+        Debug.Log($"[Ref] Assigned player id = {playerTankInput.GetInstanceID()} frame = {Time.frameCount}");
+    }
+
+    private void HandlePlayerDefeat()
+    {
+        if (playerTankInput == null || !playerTankInput.IsDead() || playerDefeated)
+            return;
+
+        Debug.Log($"[Defeat] id={playerTankInput.GetInstanceID()} dead = {playerTankInput.IsDead()} frame = {Time.frameCount}", playerTankInput);
+        playerDefeated = true;
+
+        ExplodeRemainingShells();
+
+        runCts?.Cancel();
+    }
+
+    private void ExplodeRemainingShells()
+    {
+        if (hasAllShellsExploded)
+            return;
+
+        ShellController[] shells = FindObjectsOfType<ShellController>();
+
+        foreach (ShellController shell in shells)
+        {
+            if (shell != null)
+            {
+                shell.Explode();
+            }
+        }
+        hasAllShellsExploded = true;
+    }
+
+    private void SetWaveState(WaveState newState)
+    {
+        if(currentState == newState) return;
+
+        currentState = newState;
+
+        MainMenuUI ui = MainMenuUI.Instance;
+
+        if (ui == null)
+            return;
+
+        ui.UpdateWaveStateText(currentState);
+        ui.ActiveInvteralTimerPanel(currentState);
+
+        if (currentState == WaveState.Completed)
+        {
+            ui.SetActiveGameWonPanel();
+            if (playerTankInput == null)
+            {
+                Debug.LogError($"Player dose not found!");
+                return;
+            }
+            else
+            {
+                ui.UpdateWinScore(playerTankInput.Score);
+            }
+        }
     }
 
     private bool CheckAllEnemyDead()
@@ -332,6 +423,79 @@ public class WaveManager : MonoBehaviour
         }
 
         enemies.Clear();
+    }
+
+
+    public void ResetGame()
+    {
+        runCts?.Cancel();
+
+        if (playerTankInput != null)
+        {
+            playerTankInput.KillPlayer();
+            playerTankInput = null;
+        }
+
+        if (enemies != null)
+        {
+            foreach(var  enemy in enemies)
+            {
+                if(enemy != null && !enemy.IsDead)
+                {
+                    enemy.SelfKill();
+                }
+            }
+
+            enemies = null;
+        }
+
+        waveProcessed = false;
+        playerDefeated = false;
+        allEnemiesDefeated = false;
+        hasSpawnedEnemies = false;
+        hasAllShellsExploded = false;
+
+        SetWaveState(WaveState.Idle);
+        enemies = new List<EnemyAI>();
+    }
+
+
+    private void StartIntervalTimer()
+    {
+        if (!isIntervalTimerRunning)
+        {
+            intervalTimeRemain = waveSO.waveInterval;
+            return;
+        }
+
+        intervalTimeRemain -= Time.deltaTime;
+        intervalTimeRemain = MathF.Max(0, intervalTimeRemain);
+
+        MainMenuUI.Instance.UpdateIntervalCounter(intervalTimeRemain);
+
+        if (intervalTimeRemain == 0)
+        {
+            isIntervalTimerRunning = false;
+        }
+    }
+
+    private void StartWaitingTimer()
+    {
+        if (!isWaitingTimerRunning)
+        {
+            waitingTimeRemain = waveSO.waveTimer;
+            return;
+        }
+
+        waitingTimeRemain -= Time.deltaTime;
+        waitingTimeRemain = MathF.Max(0, waitingTimeRemain);
+
+        MainMenuUI.Instance.UpdateWaitingTimeCounter(waitingTimeRemain);
+
+        if(waitingTimeRemain == 0)
+        {
+            isWaitingTimerRunning = false;
+        }
     }
 
     private void OnDestroy()

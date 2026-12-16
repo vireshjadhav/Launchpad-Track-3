@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.SocialPlatforms.Impl;
 using UnityEngine.UI;
 
 public class PlayerTankInput : MonoBehaviour
@@ -8,17 +10,24 @@ public class PlayerTankInput : MonoBehaviour
     private float chargingVelocity;
     private float currentLaunchVelocity;
 
+    private int score = 0;
+
     private TankController tankController;
     
     private TankModel tankModel;
     private GameObject cam;
     private TankView tankView;
-    
+
+    [Header("Reference")]
     [SerializeField] private Slider aimSlider;
+
+    [Header("Shell Properties")]
     [SerializeField] private float minShellVelocity = 15.0f;
     [SerializeField] private float maxShellVelocity = 30.0f;
 
     private bool fired = false;
+
+    public int Score => score;
 
     private void Awake()
     {
@@ -35,6 +44,9 @@ public class PlayerTankInput : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        score = 0;
+        MainMenuUI.Instance.UpdateScore(score); 
+
         tankView = GetComponent<TankView>();
         tankController = tankView.GetTankController();
         tankModel = tankController.GetTankModel();
@@ -137,10 +149,20 @@ public class PlayerTankInput : MonoBehaviour
         cam.transform.parent = null;
     }
 
-    public bool IsDead() => tankModel.IsDead;
+    public bool IsDead() => tankModel != null && tankModel.IsDead;
 
-    public void UpdateScore(float tankPoints)
+    public void UpdateScore(int tankPoints)
     {
-        tankController.UpdateScore(tankPoints);
+        score = Math.Max(0, score += tankPoints);
+
+        MainMenuUI.Instance.UpdateScore(score);
+    }
+
+    public void KillPlayer()
+    { 
+        tankView.DetachCam();
+        gameObject.tag = "Untagged";
+        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 }

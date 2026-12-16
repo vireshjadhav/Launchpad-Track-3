@@ -70,7 +70,7 @@ public class ShellController : MonoBehaviour
         }
     }
 
-    private void Explode()
+    public void Explode()
     {
         if (exploded) return;
         exploded = true;
