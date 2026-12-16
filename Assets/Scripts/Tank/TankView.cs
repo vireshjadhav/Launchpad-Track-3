@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 public class TankView : MonoBehaviour
@@ -110,10 +111,12 @@ public class TankView : MonoBehaviour
 
     public void DisableTank()
     {
-        Transform firstChild = transform.GetChild(0); 
+        Collider coll = GetComponent<Collider>();
+        if (coll != null)
+            coll.enabled = false;
 
-        GameObject firstChildObj = firstChild.gameObject;
-        firstChildObj.SetActive (false);
+        foreach (Transform child in transform)
+            child.gameObject.SetActive(false);
 
         Destroy(gameObject, destroyDelete);
     }
