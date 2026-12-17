@@ -43,6 +43,8 @@ public class WaveManager : MonoBehaviour
 
     private WaveState currentState;
 
+    private int prevScore = -1;
+
     public WaveState CurrentState => currentState;
 
     void Start()
@@ -93,7 +95,23 @@ public class WaveManager : MonoBehaviour
                 break;
 
             case WaveState.Completed:
+                UpdatePlayerScore();
                 break;
+        }
+    }
+
+    private void UpdatePlayerScore()
+    {
+        if (playerTankInput != null)
+        {
+            int currentScore = playerTankInput.Score;
+
+            if (prevScore == currentScore)
+                return;
+
+            MainMenuUI.Instance.UpdateScore(playerTankInput.Score);
+            MainMenuUI.Instance.UpdateWinScore(playerTankInput.Score);
+            prevScore = playerTankInput.Score;
         }
     }
 
@@ -132,6 +150,8 @@ public class WaveManager : MonoBehaviour
         playerDefeated = false;
         waveDatas = mapData.WaveDatas;
 
+        MainMenuUI.Instance.UpdateWaveNumber(waveDatas[0].WaveID, waveDatas[waveDatas.Count - 1].WaveID);
+
         runCts = new CancellationTokenSource();
 
         try
@@ -151,6 +171,7 @@ public class WaveManager : MonoBehaviour
                 else
                 {
                     MainMenuUI.Instance.UpdateLoseScore(playerTankInput.Score);
+                    Debug.Log($"Current Player Score: {playerTankInput.Score}");
                     MainMenuUI.Instance.SetActiveGameLosePanel();
                 }
             }
@@ -173,14 +194,25 @@ public class WaveManager : MonoBehaviour
 
             waveTimerExpiredNaturally = false;
 
+            intervalTimeRemain = waveSO.waveInterval;
+            isIntervalTimerRunning = true;
+
+            SetWaveState(WaveState.Interval);
+
+            await Task.Delay(Mathf.RoundToInt(waveSO.waveInterval * 1000), token);
+            isIntervalTimerRunning = false;
+
             using CancellationTokenSource waveCts = CancellationTokenSource.CreateLinkedTokenSource(token);
             currentWaveCts = waveCts;
 
             try
             {
                 float waveStart = Time.realtimeSinceStartup;
+
                 MainMenuUI.Instance.UpdateWaveNumber(waveDatas[index].WaveID, waveDatas[waveDatas.Count - 1].WaveID);
+
                 SetWaveState(WaveState.Spawning);
+
                 waitingTimeRemain = waveSO.waveTimer;
                 isWaitingTimerRunning = true;
 
@@ -216,18 +248,10 @@ public class WaveManager : MonoBehaviour
             {
                 currentWaveCts = null;
 
-                if(waveTimerExpiredNaturally && !token.IsCancellationRequested)
+                if (waveTimerExpiredNaturally && !token.IsCancellationRequested)
                 {
                     CleanUpRemainingEnemies();
                 }
-            }
-
-            if (index < waveDatas.Count - 1)
-            {
-                intervalTimeRemain = waveSO.waveInterval;
-                isIntervalTimerRunning = true;
-                SetWaveState(WaveState.Interval);
-                await Task.Delay(Mathf.RoundToInt(waveSO.waveInterval * 1000), token);
             }
         }
         SetWaveState(WaveState.Completed);
@@ -380,6 +404,7 @@ public class WaveManager : MonoBehaviour
         if (currentState == WaveState.Completed)
         {
             ui.SetActiveGameWonPanel();
+            Debug.Log("Game Won Panel Activated");
             if (playerTankInput == null)
             {
                 Debug.LogError($"Player dose not found!");
@@ -388,6 +413,7 @@ public class WaveManager : MonoBehaviour
             else
             {
                 ui.UpdateWinScore(playerTankInput.Score);
+                Debug.Log($"Current Player Score: {playerTankInput.Score}");
             }
         }
     }

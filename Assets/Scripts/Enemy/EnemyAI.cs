@@ -185,8 +185,6 @@ public class EnemyAI : MonoBehaviour
 
         playerTankInput.UpdateScore(tankModel.TankPoints);
         scoreAwarded = true;
-
-        //Debug.Log("Updated Score by: " + tankModel.TankPoints);
     }
 
     public int DeductPointsToPlayer()
