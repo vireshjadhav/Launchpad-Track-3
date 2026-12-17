@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 public class TankView : MonoBehaviour
@@ -33,8 +34,6 @@ public class TankView : MonoBehaviour
     private ParticleSystem explosionParticles;
     private AudioSource explosionAudio;
 
-    private GameObject cam;
-
     public TankHealthUI HealthUI => healthUI;
 
     void Awake()
@@ -44,9 +43,27 @@ public class TankView : MonoBehaviour
         explosionParticles.gameObject.SetActive(false);
     }
 
+    private void SetTankTeam()
+    {
+        if (GetComponent<PlayerTankInput>())
+        {
+            tankController.GetTankModel().SetTankTeam(TankTeam.Player);
+        }
+        else if (GetComponent<EnemyAI>())
+        {
+            tankController.GetTankModel().SetTankTeam(TankTeam.Enemy);
+        }
+        else
+        {
+            Debug.LogError($"Tank team could not be identified on {gameObject.name}");
+        }
+    }
+
     public void SetTankController(TankController _tankController)
     {
         tankController = _tankController;
+
+        SetTankTeam();
     }
 
     public void ChangeColor(Material color)
@@ -90,41 +107,46 @@ public class TankView : MonoBehaviour
         shootingAudio.Play();
     }
 
-    public void PlayeExplosion()
+    public void PlayExplosion()
     {
         explosionParticles.transform.position = transform.position;
-        explosionParticles.gameObject.SetActive (true);
+        explosionParticles.gameObject.SetActive(true);
 
         explosionParticles.Play();
         explosionAudio.Play();
+
+        GameObject explosion = explosionParticles.gameObject;
+        Destroy(explosion, tankController.GetTankModel().ExplosionDestroyDelay);
     }
 
     public void Fire(float velocity, ShellType shellType)
     {
         ShellController shellInstance = Instantiate(shellPrefab);
-        shellInstance.SetShellProperties(fireTransform, velocity, shellType);
+        shellInstance.SetShellProperties(fireTransform, velocity, shellType, tankController.GetTankModel().TankTeam);
     }
 
     public void DisableTank()
     {
-        Transform firstChild = transform.GetChild(0); 
+        Collider coll = GetComponent<Collider>();
+        if (coll != null)
+            coll.enabled = false;
 
-        GameObject firstChildObj = firstChild.gameObject;
-        firstChildObj.SetActive (false);
+        foreach (Transform child in transform)
+            child.gameObject.SetActive(false);
 
         Destroy(gameObject, destroyDelete);
     }
 
-    public void SetCamera(GameObject cameraObject)
-    {
-        cam = cameraObject;
-    }
+    //public void SetCamera(GameObject cameraObject)
+    //{
+    //    cam = cameraObject;
+    //}
 
-    public void DetachCam()
-    {
-        if(cam != null)
-            cam.transform.parent = null;
-    }
+    //public void DetachCam()
+    //{
+    //    if(cam != null)
+    //        cam.transform.parent = null;
+    //}
 
     public Rigidbody GetRigidbody() => rb;
 

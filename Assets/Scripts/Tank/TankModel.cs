@@ -8,12 +8,14 @@ public class TankModel
     public Material color;
     public Vector3 scale;
 
+    private  TankTeam tankTeam;
+
     private float maxHealth;
     private float currentHealth;
     private float launchVelocity;
     private float movementSpeed;
     private float rotationSpeed;
-
+    private float explosionDestroyDelay;
 
     private int tankPoints;
 
@@ -29,6 +31,8 @@ public class TankModel
     public float RotationSpeed => rotationSpeed;
     public int TankPoints => tankPoints;
     public bool IsDead => isDead;
+    public float ExplosionDestroyDelay => explosionDestroyDelay;
+    public TankTeam TankTeam => tankTeam;
 
     public TankModel(TankScriptableObject _tank)
     {
@@ -44,6 +48,12 @@ public class TankModel
         scale = _tank.scale;
         tankPoints = _tank.tankPoints;
         isDead = false;
+        explosionDestroyDelay = _tank.explosionDestroyDelay;
+    }
+
+    public void SetTankTeam(TankTeam team)
+    {
+        tankTeam = team;
     }
 
     public void TakeDamage(float damage)

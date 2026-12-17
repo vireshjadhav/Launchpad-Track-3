@@ -72,7 +72,6 @@ public class EnemyAI : MonoBehaviour
 
         rotationSpeed = tankModel.RotationSpeed;
         agent.speed = tankModel.MovementSpeed;
-        //Debug.Log("Current Movement Speed: " + agent.speed);
 
         currentState = EnemyState.Chasing;
         agent.updateRotation = false;
@@ -185,8 +184,6 @@ public class EnemyAI : MonoBehaviour
 
         playerTankInput.UpdateScore(tankModel.TankPoints);
         scoreAwarded = true;
-
-        //Debug.Log("Updated Score by: " + tankModel.TankPoints);
     }
 
     public int DeductPointsToPlayer()

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: WaveSO
   m_EditorClassIdentifier: 
   SpawnRate: 0.5
-  waveTimer: 120
-  waveInterval: 10
+  waveTimer: 60
+  waveInterval: 3
   MapWaveDatas:
   - MapID: 0
     WaveDatas:

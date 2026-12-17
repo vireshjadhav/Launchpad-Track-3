@@ -18,6 +18,4 @@ MonoBehaviour:
   explosionForce: 750
   maxDamage: 85
   maxLifeTime: 4
-  minLaunchVelocity: 20
-  maxLaunchVelocity: 25
-  maxChargeTime: 0.75
+  size: {x: 1, y: 1, z: 1}

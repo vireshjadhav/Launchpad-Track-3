@@ -2,17 +2,22 @@ using UnityEngine;
 
 public class ShellController : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem explosionParticles;
-    [SerializeField] private Transform trail;
-    [SerializeField] private MeshRenderer shellMesh;
+    [Header("Components")]
     [SerializeField] private Rigidbody shellBody;
     [SerializeField] private Collider shellCollider;
+    [SerializeField] private MeshRenderer shellMesh;
 
+    [Header("Effects")]
+    [SerializeField] private ParticleSystem explosionParticles;
+    [SerializeField] private Transform trail;
+
+    [Header("Audio")]
     [SerializeField] private AudioSource explosionAudio;
     [SerializeField] private AudioClip explosionClip;
     [SerializeField] private AudioClip fireClip;
 
     public ShellScriptableObjectList shellList;
+    private TankTeam owner;
 
     private bool exploded = false;
 
@@ -42,8 +47,10 @@ public class ShellController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision) => Explode();
 
-    public void SetShellProperties(Transform exitPoint, float launchVelocity, ShellType shellType)
+    public void SetShellProperties(Transform exitPoint, float launchVelocity, ShellType shellType, TankTeam team)
     {
+        owner = team;
+
         if(!GetShellProperties(shellType))
         {
             Destroy(gameObject);
@@ -93,6 +100,9 @@ public class ShellController : MonoBehaviour
             TankView targetTank = col.GetComponent<TankView>();
 
             if (targetTank == null) continue;
+
+            if (targetTank.GetTankController().GetTankModel().TankTeam == owner)
+                continue;
 
             targetTank.GetRigidbody().AddExplosionForce(explosionForce, transform.position, explosionRadius);
             

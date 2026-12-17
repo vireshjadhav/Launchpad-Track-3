@@ -13,5 +13,6 @@ public class TankScriptableObject : ScriptableObject
     public int tankPoints;
     public Material color;
     public Vector3 scale;
+    public float explosionDestroyDelay;
 }
 
