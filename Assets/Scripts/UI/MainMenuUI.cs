@@ -74,9 +74,10 @@ public class MainMenuUI : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(gameObject);
         }
-
-        instance = this;
-        DontDestroyOnLoad (gameObject);
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     // Start is called before the first frame update

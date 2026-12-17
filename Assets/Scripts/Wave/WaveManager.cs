@@ -21,31 +21,36 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private SpawnPointsScriptableObject spawnPointsSO;
     [SerializeField] private Vector3 defaultSpawnPosition;
 
-    private float intervalTimeRemain = 10.0f;
-    private float waitingTimeRemain = 0.0f;
-
-    private bool hasAllShellsExploded = false;
-    private bool waveProcessed = false;
-    private bool playerDefeated = false;
-    private bool hasSpawnedEnemies = false; 
-    private bool allEnemiesDefeated = false;
-    private bool waveTimerExpiredNaturally = false;
-    private bool isWaitingTimerRunning = false;
-    private bool isIntervalTimerRunning = false;
-
-    private CancellationTokenSource runCts;
-    private CancellationTokenSource currentWaveCts;
-
+    // Runtime references
     private PlayerTankInput playerTankInput;
-
     private List<WaveData> waveDatas;
     private List<EnemyAI> enemies;
 
+    // State
     private WaveState currentState;
+    public WaveState CurrentState => currentState;
+
+    // Timers
+    private float intervalTimeRemain = 10.0f;
+    private float waitingTimeRemain = 0.0f;
+    private bool isIntervalTimerRunning = false;
+    private bool isWaitingTimerRunning = false;
+
+    // Wave progress flags
+    private bool waveProcessed = false;
+    private bool hasSpawnedEnemies = false;
+    private bool allEnemiesDefeated = false;
+    private bool waveTimerExpiredNaturally = false;
+
+    // Player / game-end flags
+    private bool playerDefeated = false;
+    private bool hasAllShellsExploded = false;
+
+    // Async control
+    private CancellationTokenSource runCts;
+    private CancellationTokenSource currentWaveCts;
 
     private int prevScore = -1;
-
-    public WaveState CurrentState => currentState;
 
     void Start()
     {

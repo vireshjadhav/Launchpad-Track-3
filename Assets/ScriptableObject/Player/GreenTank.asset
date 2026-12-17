@@ -17,7 +17,7 @@ MonoBehaviour:
   shellType: 0
   movementSpeed: 15
   rotationSpeed: 150
-  maxHealth: 1200
+  maxHealth: 600
   launchVelocity: 15
   tankPoints: 5
   color: {fileID: 2100000, guid: c39933e60e73205419d1f79a2af1fdac, type: 2}
