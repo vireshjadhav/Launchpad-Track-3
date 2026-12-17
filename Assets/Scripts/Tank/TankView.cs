@@ -34,8 +34,6 @@ public class TankView : MonoBehaviour
     private ParticleSystem explosionParticles;
     private AudioSource explosionAudio;
 
-    private GameObject cam;
-
     public TankHealthUI HealthUI => healthUI;
 
     void Awake()
@@ -139,16 +137,16 @@ public class TankView : MonoBehaviour
         Destroy(gameObject, destroyDelete);
     }
 
-    public void SetCamera(GameObject cameraObject)
-    {
-        cam = cameraObject;
-    }
+    //public void SetCamera(GameObject cameraObject)
+    //{
+    //    cam = cameraObject;
+    //}
 
-    public void DetachCam()
-    {
-        if(cam != null)
-            cam.transform.parent = null;
-    }
+    //public void DetachCam()
+    //{
+    //    if(cam != null)
+    //        cam.transform.parent = null;
+    //}
 
     public Rigidbody GetRigidbody() => rb;
 

@@ -34,7 +34,6 @@ public class TankController
 
         if (IsDead())
         {
-            tankView.DetachCam();
             tankView.PlayExplosion();
             tankView.DisableTank();
         }

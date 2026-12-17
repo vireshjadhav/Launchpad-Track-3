@@ -72,7 +72,6 @@ public class EnemyAI : MonoBehaviour
 
         rotationSpeed = tankModel.RotationSpeed;
         agent.speed = tankModel.MovementSpeed;
-        //Debug.Log("Current Movement Speed: " + agent.speed);
 
         currentState = EnemyState.Chasing;
         agent.updateRotation = false;

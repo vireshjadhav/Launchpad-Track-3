@@ -4,17 +4,17 @@ using UnityEngine.UI;
 
 public class PlayerTankInput : MonoBehaviour
 {
+    //Input
     private float movement;
     private float rotation;
-    private float chargingVelocity;
-    private float currentLaunchVelocity;
 
+    //Score
     private int score = 0;
+    public int Score => score;
 
+    //References
     private TankController tankController;
-    
     private TankModel tankModel;
-    private GameObject cam;
     private TankView tankView;
 
     [Header("Reference")]
@@ -23,21 +23,13 @@ public class PlayerTankInput : MonoBehaviour
     [Header("Shell Properties")]
     [SerializeField] private float minShellVelocity = 15.0f;
     [SerializeField] private float maxShellVelocity = 30.0f;
-
+    private float chargingVelocity;
+    private float currentLaunchVelocity;
     private bool fired = false;
-
-    public int Score => score;
 
     private void Awake()
     {
-        cam = GameObject.Find("Main Camera");
-
-        if (cam == null) 
-            return;
-
-        cam.transform.SetParent(transform);
-        cam.transform.position = new Vector3(-12.0f, 15.0f, -10.0f);
-        cam.transform.rotation = Quaternion.Euler(37.0f, 50.0f, 0.0f);
+        CameraController.Instance.SetTarget(this);
     }
 
     // Start is called before the first frame update
@@ -50,8 +42,6 @@ public class PlayerTankInput : MonoBehaviour
         tankController = tankView.GetTankController();
         tankModel = tankController.GetTankModel();
         
-        tankView.SetCamera(cam);
-
         SetInitialLaunchVelocity();
         ResetLaunchVelocity();
     }
@@ -143,10 +133,6 @@ public class PlayerTankInput : MonoBehaviour
         ResetLaunchVelocity();
     }
 
-    public void DetachCam()
-    {
-        cam.transform.parent = null;
-    }
 
     public bool IsDead() => tankModel != null && tankModel.IsDead;
 
@@ -159,9 +145,9 @@ public class PlayerTankInput : MonoBehaviour
 
     public void KillPlayer()
     { 
-        tankView.DetachCam();
         gameObject.tag = "Untagged";
         gameObject.SetActive(false);
         Destroy(gameObject);
+        CameraController.Instance.SetTarget(null);
     }
 }
